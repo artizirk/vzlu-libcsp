@@ -46,14 +46,29 @@ extern "C" {
 	#define CSP_ENTER_CRITICAL(lock) do { csp_bin_sem_wait(&lock, CSP_MAX_DELAY); } while(0)
 	/** Exit/release critical lock. */
 	#define CSP_EXIT_CRITICAL(lock) do { csp_bin_sem_post(&lock); } while(0)
-#elif (CSP_FREERTOS)
-	#include "FreeRTOS.h"
+#elif defined(CSP_FREERTOS)
+
+	#if defined(ESP_PLATFORM)
+    #include "freertos/FreeRTOS.h"
+  #else
+    #include "FreeRTOS.h"
+  #endif
+  
 	#define CSP_BASE_TYPE portBASE_TYPE
 	#define CSP_MAX_TIMEOUT portMAX_DELAY
-	#define CSP_DEFINE_CRITICAL(lock)
-	#define CSP_INIT_CRITICAL(lock) ({CSP_ERR_NONE;})
-	#define CSP_ENTER_CRITICAL(lock) do { portENTER_CRITICAL(); } while (0)
-	#define CSP_EXIT_CRITICAL(lock) do { portEXIT_CRITICAL(); } while (0)
+
+	#if defined(ESP_PLATFORM)
+		#define CSP_DEFINE_CRITICAL(lock) static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED
+		#define CSP_INIT_CRITICAL(lock) ({CSP_ERR_NONE;})
+		#define CSP_ENTER_CRITICAL(lock) do { portENTER_CRITICAL(&lock); } while (0)
+		#define CSP_EXIT_CRITICAL(lock) do { portEXIT_CRITICAL(&lock); } while (0)	
+	#else
+		#define CSP_DEFINE_CRITICAL(lock)
+		#define CSP_INIT_CRITICAL(lock) ({CSP_ERR_NONE;})
+		#define CSP_ENTER_CRITICAL(lock) do { portENTER_CRITICAL(); } while (0)
+		#define CSP_EXIT_CRITICAL(lock) do { portEXIT_CRITICAL(); } while (0)
+	#endif
+
 #else
 	#error "OS must be either CSP_POSIX, CSP_MACOSX, CSP_FREERTOS or CSP_WINDOWS"
 #endif

@@ -22,7 +22,11 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include <string.h>
 
-#include <FreeRTOS.h>
+#if defined(ESP_PLATFORM)
+	#include "freertos/FreeRTOS.h"
+#else
+	#include "FreeRTOS.h"
+#endif
 
 void * csp_malloc(size_t size) {
 	return pvPortMalloc(size);

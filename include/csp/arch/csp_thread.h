@@ -90,8 +90,13 @@ typedef csp_thread_return_t (* csp_thread_func_t)(void *) __attribute__((stdcall
 */
 #if (CSP_FREERTOS)
 
-#include <FreeRTOS.h>
-#include <task.h>
+#if defined(ESP_PLATFORM)
+	#include "freertos/FreeRTOS.h"
+	#include "freertos/task.h"
+#else
+	#include "FreeRTOS.h"
+  #include <task.h>
+#endif
 
 typedef xTaskHandle csp_thread_handle_t;
 typedef void csp_thread_return_t;

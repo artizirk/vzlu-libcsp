@@ -20,8 +20,13 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include <csp/arch/csp_system.h>
 
-#include <FreeRTOS.h>
-#include <task.h> // FreeRTOS
+#if defined(ESP_PLATFORM)
+	#include "freertos/FreeRTOS.h"
+	#include "freertos/task.h"
+#else
+	#include "FreeRTOS.h"
+  #include <task.h>
+#endif
 
 #include <csp/csp_debug.h>
 

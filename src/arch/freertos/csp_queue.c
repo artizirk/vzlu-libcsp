@@ -20,8 +20,13 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include <csp/arch/csp_queue.h>
 
-#include <FreeRTOS.h>
-#include <queue.h> // FreeRTOS
+#if defined(ESP_PLATFORM)
+	#include "freertos/FreeRTOS.h"
+	#include "freertos/queue.h"
+#else
+	#include "FreeRTOS.h"
+  #include <queue.h>
+#endif
 
 csp_queue_handle_t csp_queue_create(int length, size_t item_size) {
 	return xQueueCreate(length, item_size);
