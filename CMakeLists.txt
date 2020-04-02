@@ -2,72 +2,71 @@ cmake_minimum_required(VERSION 3.10)
 
 project(lib-csp)
 
-set(CSP_ARCH "posix" CACHE STRING "Platform: freertos,posix,windows,macos")
-set(CSP_FREERTOS OFF CACHE INTERNAL "Platform is FreeRTOS")
-set(CSP_POSIX    OFF CACHE INTERNAL "Platform is POSIX")
-set(CSP_WINDOWS  OFF CACHE INTERNAL "Platform is Windows")
-set(CSP_MACOSX   OFF CACHE INTERNAL "Platform is MacOS")
+# freertos,posix,windows,macos
+option(CSP_FREERTOS "Platform is FreeRTOS" OFF)
+option(CSP_POSIX    "Platform is POSIX" OFF)
+option(CSP_WINDOWS  "Platform is Windows" OFF)
+option(CSP_MACOSX   "Platform is MacOS" OFF)
 
 # Translate architecture to individual flags
-if(CSP_ARCH STREQUAL "freertos")
-    set(CSP_FREERTOS ON)
-elseif(CSP_ARCH STREQUAL "posix")
-    set(CSP_POSIX ON)
-elseif(CSP_ARCH STREQUAL "windows")
-    set(CSP_WINDOWS ON)
-elseif(CSP_ARCH STREQUAL "macos")
-    set(CSP_MACOSX ON)
-else()
+if(NOT (CSP_FREERTOS OR CSP_POSIX OR CSP_WINDOWS OR CSP_MACOSX))
     message(FATAL_ERROR "Bad CSP_ARCH value!")
 endif()
 
 
-set(CSP_DEBUG    ON  CACHE BOOL "Debug logging enabled")
-set(CSP_USE_EXTERNAL_DEBUG OFF  CACHE BOOL "Do not use the bundled csp_debug.c (logging implemented externally)")
-set(CSP_LOG_LEVEL "debug" CACHE STRING "Logging level: debug, info, warn, error")
-set(CSP_LOG_LEVEL_DEBUG OFF CACHE INTERNAL "Enable debug level logging")
-set(CSP_LOG_LEVEL_INFO  OFF CACHE INTERNAL "Enable info level logging")
-set(CSP_LOG_LEVEL_WARN  OFF CACHE INTERNAL "Enable warn level logging")
-set(CSP_LOG_LEVEL_ERROR OFF CACHE INTERNAL "Enable error level logging")
+option(CSP_DEBUG "Debug logging enabled" ON)
+option(CSP_USE_EXTERNAL_DEBUG "Do not use the bundled csp_debug.c" OFF)
+
+# Set the finest level to log to ON, higher will be enabled automatically
+option(CSP_LOG_LEVEL_DEBUG "Enable debug level logging" OFF)
+option(CSP_LOG_LEVEL_INFO  "Enable info level logging"  OFF)
+option(CSP_LOG_LEVEL_WARN  "Enable warn level logging"  OFF)
+option(CSP_LOG_LEVEL_ERROR "Enable error level logging" OFF)
 
 # Expand CSP_LOG_LEVEL to individual flags
-if(CSP_LOG_LEVEL STREQUAL "debug")
+if(CSP_LOG_LEVEL_DEBUG)
     set(CSP_LOG_LEVEL_DEBUG ON)
     set(CSP_LOG_LEVEL_INFO  ON)
     set(CSP_LOG_LEVEL_WARN  ON)
     set(CSP_LOG_LEVEL_ERROR ON)
-elseif(CSP_LOG_LEVEL STREQUAL "info")
+elseif(CSP_LOG_LEVEL_INFO)
     set(CSP_LOG_LEVEL_INFO  ON)
     set(CSP_LOG_LEVEL_WARN  ON)
     set(CSP_LOG_LEVEL_ERROR ON)
-elseif(CSP_LOG_LEVEL STREQUAL "warn")
+elseif(CSP_LOG_LEVEL_WARN)
     set(CSP_LOG_LEVEL_WARN  ON)
     set(CSP_LOG_LEVEL_ERROR ON)
-elseif(CSP_LOG_LEVEL STREQUAL "error")
+elseif(CSP_LOG_LEVEL_ERROR)
     set(CSP_LOG_LEVEL_ERROR ON)
 else()
-    message(FATAL_ERROR "Bad CSP_LOG_LEVEL value!")
+    # Default to all ON
+    set(CSP_LOG_LEVEL_DEBUG ON)
+    set(CSP_LOG_LEVEL_INFO  ON)
+    set(CSP_LOG_LEVEL_WARN  ON)
+    set(CSP_LOG_LEVEL_ERROR ON)
 endif()
 
 
-set(CSP_USE_RDP     ON  CACHE BOOL "Support RDP")
-set(CSP_USE_RDP_FAST_CLOSE ON  CACHE BOOL "Use RDP fast close mode (if RDP used)")
-set(CSP_USE_CRC32   ON  CACHE BOOL "Support CRC32")
-set(CSP_USE_HMAC    ON  CACHE BOOL "Support HMAC")
-set(CSP_USE_XTEA    ON  CACHE BOOL "Support XTEA")
-set(CSP_USE_PROMISC ON  CACHE BOOL "Support promiscuous mode")
-set(CSP_USE_QOS     ON  CACHE BOOL "Support QoS")
-set(CSP_USE_DEDUP   ON  CACHE BOOL "Use deduplication")
+option(CSP_USE_RDP      "Support RDP" ON)
+option(CSP_USE_RDP_FAST_CLOSE  "Use RDP fast close mode (if RDP used)" ON)
+option(CSP_USE_CRC32    "Support CRC32" ON)
+option(CSP_USE_HMAC     "Support HMAC" ON)
+option(CSP_USE_XTEA     "Support XTEA" ON)
+option(CSP_USE_PROMISC  "Support promiscuous mode" ON)
+option(CSP_USE_QOS      "Support QoS" ON)
+option(CSP_USE_DEDUP    "Use deduplication" ON)
 
-set(CSP_USE_CIDR_RTABLE ON CACHE BOOL "Use CIDR routing table (OFF = static)")
+option(CSP_USE_CIDR_RTABLE "Use CIDR routing table (OFF = static)" ON)
 
-set(CSP_USE_IFC_I2C  ON  CACHE BOOL "Use I2C interface")
+option(CSP_USE_IFC_I2C "Use I2C interface" ON)
 
-set(CSP_USE_IFC_KISS ON  CACHE BOOL "Use KISS interface")
-set(CSP_DRIVER_CAN   "socketcan" CACHE STRING "Built-in CAN driver: none,socketcan")
+option(CSP_USE_IFC_KISS "Use KISS interface" OFF)
+option(CSP_USART_KISS "Use KISS USART driver" OFF)
+option(CSP_USART_WINDOWS "Use Windows USART driver" OFF)
+option(CSP_USART_LINUX "Use Linux USART driver" OFF)
 
-set(CSP_USE_IFC_CAN  ON  CACHE BOOL "Use CAN interface")
-set(CSP_DRIVER_USART "linux"     CACHE STRING "Built-in USART driver for KISS: none,linux,windows")
+option(CSP_USE_IFC_CAN "Use CAN interface" OFF)
+option(CSP_CAN_SOCKETCAN "Use the built-in socketcan driver" OFF)
 
 
 # Always included CSP files
@@ -151,16 +150,11 @@ if(CSP_USE_IFC_CAN)
     list(APPEND CSP_SOURCES "src/interfaces/csp_if_can.c")
     list(APPEND CSP_SOURCES "src/interfaces/csp_if_can_pbuf.c")
 
-    if(CSP_DRIVER_CAN STREQUAL "socketcan")
+    if(CSP_CAN_SOCKETCAN)
         if(NOT CSP_POSIX)
             message(FATAL_ERROR "CSP arch is not Posix, can't use SocketCAN driver!")
         endif()
-
         list(APPEND CSP_SOURCES "src/drivers/can/can_socketcan.c")
-    elseif(CSP_DRIVER_CAN STREQUAL "none")
-        # OK
-    else()
-        message(FATAL_ERROR "Bad CSP_DRIVER_CAN value!")
     endif()
 endif()
 
@@ -173,22 +167,24 @@ endif()
 if(CSP_USE_IFC_KISS)
     list(APPEND CSP_SOURCES "src/interfaces/csp_if_kiss.c")
 
-    if(CSP_DRIVER_USART STREQUAL "linux")
+    if(CSP_USART_LINUX)
         if(NOT CSP_POSIX)
             message(FATAL_ERROR "CSP arch is not Posix, can't use Linux USART driver!")
         endif()
 
         list(APPEND CSP_SOURCES "src/drivers/usart/usart_linux.c")
-    elseif(CSP_DRIVER_USART STREQUAL "windows")
+    endif()
+
+    if(CSP_USART_WINDOWS)
         if(NOT CSP_WINDOWS)
             message(FATAL_ERROR "CSP arch is not Windows, can't use Windows USART driver!")
         endif()
 
         list(APPEND CSP_SOURCES "src/drivers/usart/usart_windows.c")
-    elseif(CSP_DRIVER_USART STREQUAL "none")
-        # OK
-    else()
-        message(FATAL_ERROR "Bad CSP_DRIVER_USART value!")
+    endif()
+
+    if(CSP_USART_KISS)
+        list(APPEND CSP_SOURCES "src/drivers/usart/usart_kiss.c")
     endif()
 endif()
 
