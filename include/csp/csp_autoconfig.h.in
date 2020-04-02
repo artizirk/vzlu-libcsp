@@ -3,10 +3,10 @@
 
 #define GIT_REV "v1.6+vzlu"
 
-#cmakedefine CSP_FREERTOS
-#cmakedefine CSP_POSIX
-#cmakedefine CSP_WINDOWS
-#cmakedefine CSP_MACOSX
+#cmakedefine01 CSP_FREERTOS
+#cmakedefine01 CSP_POSIX
+#cmakedefine01 CSP_WINDOWS
+#cmakedefine01 CSP_MACOSX
 
 #cmakedefine01 CSP_DEBUG
 #cmakedefine01 CSP_DEBUG_TIMESTAMP

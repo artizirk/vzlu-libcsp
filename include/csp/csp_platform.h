@@ -46,7 +46,7 @@ extern "C" {
 	#define CSP_ENTER_CRITICAL(lock) do { csp_bin_sem_wait(&lock, CSP_MAX_DELAY); } while(0)
 	/** Exit/release critical lock. */
 	#define CSP_EXIT_CRITICAL(lock) do { csp_bin_sem_post(&lock); } while(0)
-#elif defined(CSP_FREERTOS)
+#elif CSP_FREERTOS
 
 	#if defined(ESP_PLATFORM)
     #include "freertos/FreeRTOS.h"
