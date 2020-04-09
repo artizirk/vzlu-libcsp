@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.10)
 
 project(lib-csp)
 
+# this makes option() work correctly when using variable overrides
+cmake_policy(SET CMP0077 NEW)
+
 # freertos,posix,windows,macos
 option(CSP_FREERTOS "Platform is FreeRTOS" OFF)
 option(CSP_POSIX    "Platform is POSIX" OFF)
@@ -61,7 +64,6 @@ option(CSP_USE_CIDR_RTABLE "Use CIDR routing table (OFF = static)" ON)
 option(CSP_USE_IFC_I2C "Use I2C interface" ON)
 
 option(CSP_USE_IFC_KISS "Use KISS interface" OFF)
-option(CSP_USART_KISS "Use KISS USART driver" OFF)
 option(CSP_USART_WINDOWS "Use Windows USART driver" OFF)
 option(CSP_USART_LINUX "Use Linux USART driver" OFF)
 
@@ -183,9 +185,7 @@ if(CSP_USE_IFC_KISS)
         list(APPEND CSP_SOURCES "src/drivers/usart/usart_windows.c")
     endif()
 
-    if(CSP_USART_KISS)
-        list(APPEND CSP_SOURCES "src/drivers/usart/usart_kiss.c")
-    endif()
+    list(APPEND CSP_SOURCES "src/drivers/usart/usart_kiss.c")
 endif()
 
 # Generate config header file
