@@ -368,6 +368,14 @@ void csp_ping_noreply(uint8_t node);
 void csp_ps(uint8_t node, uint32_t timeout);
 
 /**
+   Request process list, print result to a FILE (e.g. stdout).
+   @note This is currently only supported on FreeRTOS systems.
+   @param[in] node address of subsystem.
+   @param[in] timeout timeout in mS to wait for replies. The function will not return until the timeout occurrs.
+*/
+void csp_ps_to_file(uint8_t node, uint32_t timeout, FILE *out);
+
+/**
    Request free memory.
    @param[in] node address of subsystem.
    @param[in] timeout timeout in mS to wait for reply.

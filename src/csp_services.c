@@ -118,8 +118,12 @@ void csp_shutdown(uint8_t node) {
 	csp_transaction(CSP_PRIO_NORM, node, CSP_REBOOT, 0, &magic_word, sizeof(magic_word), NULL, 0);
 }
 
-void csp_ps(uint8_t node, uint32_t timeout) {
 
+void csp_ps(uint8_t node, uint32_t timeout) {
+    csp_ps_to_file(node, timeout, stdout);
+}
+
+void csp_ps_to_file(uint8_t node, uint32_t timeout, FILE *file) {
 	/* Open connection */
 	csp_conn_t * conn = csp_connect(CSP_PRIO_NORM, node, CSP_PS, 0, 0);
 	if (conn == NULL) {
@@ -137,7 +141,7 @@ void csp_ps(uint8_t node, uint32_t timeout) {
 	packet->data[0] = 0x55;
 	packet->length = 1;
 
-	printf("PS node %u: \r\n", node);
+	fprintf(file, "PS node %u: \r\n", node);
 
 	/* Try to send frame */
 	if (!csp_send(conn, packet, 0)) {
@@ -155,13 +159,13 @@ void csp_ps(uint8_t node, uint32_t timeout) {
 		/* We have a reply, ensure data is 0 (zero) termianted */
 		const unsigned int length = (packet->length < csp_buffer_data_size()) ? packet->length : (csp_buffer_data_size() - 1);
 		packet->data[length] = 0;
-		printf("%s", packet->data);
+		fprintf(file, "%s", packet->data);
 
 		/* Each packet from csp_read must to be freed by user */
 		csp_buffer_free(packet);
 	}
 
-	printf("\r\n");
+	fprintf(file, "\r\n");
 
 	/* Clean up */
 out:
