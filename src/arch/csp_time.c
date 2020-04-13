@@ -21,11 +21,13 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 #include <csp/arch/csp_time.h>
 
 static uint32_t uptime_s_offset = 0;
+static bool uptime_offset_set = false;
 
 uint32_t csp_get_uptime_s(void) {
 
 	uint32_t seconds = csp_get_s();
-	if (uptime_s_offset == 0) {
+	if (!uptime_offset_set) {
+        uptime_offset_set = true;
 		uptime_s_offset = seconds;
 	}
 	return (seconds - uptime_s_offset);
