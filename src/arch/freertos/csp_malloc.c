@@ -33,10 +33,19 @@ void * csp_malloc(size_t size) {
 }
 
 void * csp_calloc(size_t nmemb, size_t size) {
-	size = (nmemb * size); 
-	void * ptr = csp_malloc(size);
+	if (nmemb == 0 || size == 0) {
+		nmemb = size = 1;
+	}
+
+	// Overflow check
+	size_t bytes = (nmemb * size);
+	if (bytes / size != nmemb) {
+		return NULL;
+	}
+
+	void * ptr = csp_malloc(bytes);
 	if (ptr) {
-		memset(ptr, 0, size);
+		memset(ptr, 0, bytes);
 	}
 	return ptr;
 }
