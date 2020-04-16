@@ -56,6 +56,11 @@ int csp_crc32_verify(csp_packet_t * packet, bool include_header);
 */
 uint32_t csp_crc32_memory(const uint8_t * addr, uint32_t length);
 
+/**
+   Calculate single step of crc32
+*/
+uint32_t csp_crc32_step(uint32_t crc, uint8_t byte);
+
 #ifdef __cplusplus
 }
 #endif

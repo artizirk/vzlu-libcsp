@@ -75,6 +75,14 @@ uint32_t csp_crc32_memory(const uint8_t * data, uint32_t length) {
    return (crc ^ 0xFFFFFFFF);
 }
 
+uint32_t csp_crc32_step(uint32_t crc, uint8_t byte) {
+#ifdef __AVR__
+       return = pgm_read_dword(&crc_tab[(crc ^ byte) & 0xFFL]) ^ (crc >> 8);
+#else
+       return crc_tab[(crc ^ byte) & 0xFFL] ^ (crc >> 8);
+#endif
+}
+
 int csp_crc32_append(csp_packet_t * packet, bool include_header) {
 
 	uint32_t crc;
