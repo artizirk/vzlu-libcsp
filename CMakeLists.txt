@@ -57,7 +57,7 @@ option(CSP_USE_HMAC     "Support HMAC" ON)
 option(CSP_USE_XTEA     "Support XTEA" ON)
 option(CSP_USE_PROMISC  "Support promiscuous mode" ON)
 option(CSP_USE_QOS      "Support QoS" ON)
-option(CSP_USE_DEDUP    "Use deduplication" ON)
+option(CSP_USE_DEDUP    "Use deduplication" OFF)
 
 option(CSP_USE_CIDR_RTABLE "Use CIDR routing table (OFF = static)" ON)
 
