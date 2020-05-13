@@ -69,6 +69,7 @@ option(CSP_USART_LINUX "Use Linux USART driver" OFF)
 
 option(CSP_USE_IFC_CAN "Use CAN interface" OFF)
 option(CSP_CAN_SOCKETCAN "Use the built-in socketcan driver" OFF)
+option(CSP_HAVE_LIBSOCKETCAN    "Use socketcan library" OFF)
 
 
 # Always included CSP files
