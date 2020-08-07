@@ -1,9 +1,6 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.13)
 
 project(lib-csp)
-
-# this makes option() work correctly when using variable overrides
-cmake_policy(SET CMP0077 NEW)
 
 # freertos,posix,windows,macos
 option(CSP_FREERTOS "Platform is FreeRTOS" OFF)
