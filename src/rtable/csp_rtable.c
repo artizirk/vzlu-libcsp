@@ -25,6 +25,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 #include <csp/csp.h>
 #include <csp/csp_iflist.h>
 #include <csp/interfaces/csp_if_lo.h>
+#include <csp/arch/csp_malloc.h>
 
 #include "../csp_init.h"
 
@@ -33,8 +34,13 @@ static int csp_rtable_parse(const char * rtable, int dry_run) {
 	int valid_entries = 0;
 
 	/* Copy string before running strtok */
-	const size_t str_len = strnlen(rtable, 100);
-	char rtable_copy[str_len + 1];
+	const size_t str_len = strnlen(rtable, CSP_RTABLE_LOAD_MAX_STRLEN);
+	if (rtable[str_len] != 0) {
+	    csp_log_error("rtable string too long!");
+	    return CSP_ERR_INVAL;
+	}
+	char *rtable_copy = csp_malloc(str_len + 1);
+	if (!rtable_copy) return CSP_ERR_NOMEM;
 	strncpy(rtable_copy, rtable, str_len);
 	rtable_copy[str_len] = 0;        
 
@@ -61,6 +67,7 @@ static int csp_rtable_parse(const char * rtable, int dry_run) {
 		csp_iface_t * ifc = csp_iflist_get_by_name(name);
 		if ((address > CSP_ID_HOST_MAX) || (netmask > CSP_ID_HOST_SIZE) || (via > UINT8_MAX) || (ifc == NULL))  {
 			csp_log_error("%s: invalid entry [%s]", __FUNCTION__, str);
+			csp_free(rtable_copy);
 			return CSP_ERR_INVAL;
 		}
 
@@ -68,6 +75,7 @@ static int csp_rtable_parse(const char * rtable, int dry_run) {
 			int res = csp_rtable_set(address, netmask, ifc, via);
 			if (res != CSP_ERR_NONE) {
 				csp_log_error("%s: failed to add [%s], error: %d", __FUNCTION__, str, res);
+				csp_free(rtable_copy);
 				return res;
 			}
 		}
@@ -75,6 +83,7 @@ static int csp_rtable_parse(const char * rtable, int dry_run) {
 		str = strtok_r(NULL, ",", &saveptr);
 	}
 
+	csp_free(rtable_copy);
 	return valid_entries;
 }
 

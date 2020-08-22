@@ -44,10 +44,15 @@ extern "C" {
 #define CSP_NO_VIA_ADDRESS	0xFF
 
 /**
+ * Maximal string length csp_rtable_load accepts
+ */
+#define CSP_RTABLE_LOAD_MAX_STRLEN 1024
+
+/**
    Legacy definition for #CSP_NO_VIA_ADDRESS.
 */
 #define CSP_NODE_MAC	CSP_NO_VIA_ADDRESS
-    
+
 /**
    Route entry.
    @see csp_rtable_find_route().
