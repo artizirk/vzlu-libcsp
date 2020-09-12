@@ -106,8 +106,8 @@ void do_csp_debug(csp_debug_level_t level, const char *format, ...) {
 #else
 		vprintf(format, args);
 #endif
-		printf("\r\n");
-		csp_sys_set_color(COLOR_RESET);
+        csp_sys_set_color(COLOR_RESET);
+        printf("\r\n");
 	}
 
 	va_end(args);
