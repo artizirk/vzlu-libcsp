@@ -42,7 +42,11 @@ extern "C" {
    I2C frame.
    This struct fits on top of a #csp_packet_t, removing the need for copying data.
 */
+#if CSP_I2C_FRAME_PACKED
 typedef struct __attribute__((packed)) csp_i2c_frame_s {
+#else
+typedef struct csp_i2c_frame_s {
+#endif
     //! Not used  (-> csp_packet_t.padding)
     uint8_t padding[3];
     //! Cleared before Tx  (-> csp_packet_t.padding)

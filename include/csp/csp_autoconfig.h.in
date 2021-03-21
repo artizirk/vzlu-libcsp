@@ -20,6 +20,7 @@
 #cmakedefine01 CSP_USE_DEDUP
 #cmakedefine01 CSP_USE_EXTERNAL_DEBUG
 #cmakedefine01 CSP_HAVE_LIBSOCKETCAN
+#cmakedefine01 CSP_I2C_FRAME_PACKED
 
 #cmakedefine01 CSP_LOG_LEVEL_DEBUG
 #cmakedefine01 CSP_LOG_LEVEL_INFO

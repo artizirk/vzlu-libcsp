@@ -13,6 +13,7 @@ if(NOT (CSP_FREERTOS OR CSP_POSIX OR CSP_WINDOWS OR CSP_MACOSX))
     message(FATAL_ERROR "Bad CSP_ARCH value!")
 endif()
 
+option(CSP_I2C_FRAME_PACKED "Make the I2C frame packed" OFF) # Workaround for NanoMind OBC firmware
 
 option(CSP_DEBUG "Debug logging enabled" ON)
 option(CSP_USE_EXTERNAL_DEBUG "Do not use the bundled csp_debug.c" OFF)
