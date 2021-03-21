@@ -1,7 +1,7 @@
 /*
 Cubesat Space Protocol - A small network-layer protocol designed for Cubesats
 Copyright (C) 2012 Gomspace ApS (http://www.gomspace.com)
-Copyright (C) 2012 AAUSAT3 Project (http://aausat3.space.aau.dk) 
+Copyright (C) 2012 AAUSAT3 Project (http://aausat3.space.aau.dk)
 
 This library is free software; you can redistribute it and/or
 modify it under the terms of the GNU Lesser General Public
@@ -108,8 +108,8 @@ typedef HANDLE csp_mutex_t;
 #define CSP_SEMAPHORE_OK 	pdPASS
 #define CSP_SEMAPHORE_ERROR	pdFAIL
 
-typedef xSemaphoreHandle csp_bin_sem_handle_t;
-typedef xSemaphoreHandle csp_mutex_t;
+typedef SemaphoreHandle_t csp_bin_sem_handle_t;
+typedef SemaphoreHandle_t csp_mutex_t;
 
 #endif // CSP_FREERTOS
 

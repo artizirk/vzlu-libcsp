@@ -1,7 +1,7 @@
 /*
 Cubesat Space Protocol - A small network-layer protocol designed for Cubesats
 Copyright (C) 2012 Gomspace ApS (http://www.gomspace.com)
-Copyright (C) 2012 AAUSAT3 Project (http://aausat3.space.aau.dk) 
+Copyright (C) 2012 AAUSAT3 Project (http://aausat3.space.aau.dk)
 
 This library is free software; you can redistribute it and/or
 modify it under the terms of the GNU Lesser General Public
@@ -57,7 +57,7 @@ int csp_bin_sem_remove(csp_bin_sem_handle_t * sem) {
 int csp_bin_sem_wait(csp_bin_sem_handle_t * sem, uint32_t timeout) {
 	csp_log_lock("Wait: %p", sem);
 	if (timeout != CSP_MAX_TIMEOUT) {
-		timeout = timeout / portTICK_RATE_MS;
+		timeout = timeout / portTICK_PERIOD_MS;
 	}
 	if (xSemaphoreTake(*sem, timeout) == pdPASS) {
 		return CSP_SEMAPHORE_OK;
