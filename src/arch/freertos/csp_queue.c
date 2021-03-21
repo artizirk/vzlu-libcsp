@@ -18,16 +18,15 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-#include <stdint.h>
-
-/* FreeRTOS includes */
-#include <FreeRTOS.h>
-#include <queue.h>
-
-/* CSP includes */
-#include <csp/csp.h>
-
 #include <csp/arch/csp_queue.h>
+
+#if defined(ESP_PLATFORM)
+	#include "freertos/FreeRTOS.h"
+	#include "freertos/queue.h"
+#else
+	#include "FreeRTOS.h"
+  #include <queue.h>
+#endif
 
 csp_queue_handle_t csp_queue_create(int length, size_t item_size) {
 	return xQueueCreate(length, item_size);
@@ -37,18 +36,18 @@ void csp_queue_remove(csp_queue_handle_t queue) {
 	vQueueDelete(queue);
 }
 
-int csp_queue_enqueue(csp_queue_handle_t handle, void * value, uint32_t timeout) {
-	if (timeout != CSP_MAX_DELAY)
+int csp_queue_enqueue(csp_queue_handle_t handle, const void * value, uint32_t timeout) {
+	if (timeout != CSP_MAX_TIMEOUT)
 		timeout = timeout / portTICK_RATE_MS;
 	return xQueueSendToBack(handle, value, timeout);
 }
 
-int csp_queue_enqueue_isr(csp_queue_handle_t handle, void * value, CSP_BASE_TYPE * task_woken) {
+int csp_queue_enqueue_isr(csp_queue_handle_t handle, const void * value, CSP_BASE_TYPE * task_woken) {
 	return xQueueSendToBackFromISR(handle, value, task_woken);
 }
 
 int csp_queue_dequeue(csp_queue_handle_t handle, void * buf, uint32_t timeout) {
-	if (timeout != CSP_MAX_DELAY)
+	if (timeout != CSP_MAX_TIMEOUT)
 		timeout = timeout / portTICK_RATE_MS;
 	return xQueueReceive(handle, buf, timeout);
 }

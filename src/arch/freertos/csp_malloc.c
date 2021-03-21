@@ -18,14 +18,36 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-#include <stdint.h>
 #include <csp/arch/csp_malloc.h>
 
-/* FreeRTOS includes */
-#include <FreeRTOS.h>
+#include <string.h>
+
+#if defined(ESP_PLATFORM)
+	#include "freertos/FreeRTOS.h"
+#else
+	#include "FreeRTOS.h"
+#endif
 
 void * csp_malloc(size_t size) {
 	return pvPortMalloc(size);
+}
+
+void * csp_calloc(size_t nmemb, size_t size) {
+	if (nmemb == 0 || size == 0) {
+		nmemb = size = 1;
+	}
+
+	// Overflow check
+	size_t bytes = (nmemb * size);
+	if (bytes / size != nmemb) {
+		return NULL;
+	}
+
+	void * ptr = csp_malloc(bytes);
+	if (ptr) {
+		memset(ptr, 0, bytes);
+	}
+	return ptr;
 }
 
 void csp_free(void *ptr) {
