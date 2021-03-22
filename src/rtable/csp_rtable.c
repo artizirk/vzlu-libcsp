@@ -42,7 +42,7 @@ static int csp_rtable_parse(const char * rtable, int dry_run) {
 	char *rtable_copy = csp_malloc(str_len + 1);
 	if (!rtable_copy) return CSP_ERR_NOMEM;
 	strncpy(rtable_copy, rtable, str_len);
-	rtable_copy[str_len] = 0;        
+	rtable_copy[str_len] = 0;
 
 	/* Get first token */
 	char * saveptr;
@@ -50,6 +50,7 @@ static int csp_rtable_parse(const char * rtable, int dry_run) {
 	while ((str) && (strlen(str) > 1)) {
 		unsigned int address, netmask, via;
 		char name[15];
+		// TODO replace sscanf to avoid linking the newlib printf machinery
 		if (sscanf(str, "%u/%u %14s %u", &address, &netmask, name, &via) == 4) {
 		} else if (sscanf(str, "%u/%u %14s", &address, &netmask, name) == 3) {
 			via = CSP_NO_VIA_ADDRESS;

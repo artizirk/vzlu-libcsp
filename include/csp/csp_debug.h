@@ -31,13 +31,42 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 #include <stdarg.h>
 #include <stdio.h>
 
+
+
 #include <csp/csp_types.h>
+
+#if (CSP_USE_CUSTOM_PRINTF)
+    extern size_t csp_vsnprintf(char *str, size_t count, const char *fmt, va_list args);
+    extern size_t csp_snprintf(char *str, size_t count,const char *fmt,...) __attribute__ ((format (__printf__, 3, 4)));
+    extern size_t csp_vasprintf(char **ptr, const char *format, va_list ap);
+    extern size_t csp_asprintf(char **ptr, const char *format, ...) __attribute__ ((format (__printf__, 2, 3)));
+    extern size_t csp_sprintf(char *ptr, const char *format, ...) __attribute__ ((format (__printf__, 2, 3)));
+    extern size_t csp_printf(const char *format, ...) __attribute__ ((format (__printf__, 1, 2)));
+    extern size_t csp_vprintf(const char *format, va_list ap);
+
+    #undef vprintf
+    #undef vsnprintf
+    #undef snprintf
+    #undef vasprintf
+    #undef asprintf
+    #undef sprintf
+    #undef printf
+    #define vprintf csp_vprintf
+    #define vsnprintf csp_vsnprintf
+    #define snprintf csp_snprintf
+    #define vasprintf csp_vasprintf
+    #define asprintf csp_asprintf
+    #define sprintf __do_not_use_sprintf__
+    #define printf csp_printf
+#else
+
+#endif
 
 #if (CSP_USE_EXTERNAL_DEBUG)
 /* Use external csp_debug API */
 #include <csp/external/csp_debug.h>
 
-#else 
+#else
 
 #ifdef __cplusplus
 extern "C" {

@@ -17,6 +17,7 @@ option(CSP_I2C_FRAME_PACKED "Make the I2C frame packed" OFF) # Workaround for Na
 
 option(CSP_DEBUG "Debug logging enabled" ON)
 option(CSP_USE_EXTERNAL_DEBUG "Do not use the bundled csp_debug.c" OFF)
+option(CSP_USE_CUSTOM_PRINTF  "Use external csp_printf implementations instead of stdlib" OFF)
 
 # Set the finest level to log to ON, higher will be enabled automatically
 option(CSP_LOG_LEVEL_DEBUG "Enable debug level logging" OFF)

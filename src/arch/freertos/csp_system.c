@@ -1,7 +1,7 @@
 /*
 Cubesat Space Protocol - A small network-layer protocol designed for Cubesats
 Copyright (C) 2012 Gomspace ApS (http://www.gomspace.com)
-Copyright (C) 2012 AAUSAT3 Project (http://aausat3.space.aau.dk) 
+Copyright (C) 2012 AAUSAT3 Project (http://aausat3.space.aau.dk)
 
 This library is free software; you can redistribute it and/or
 modify it under the terms of the GNU Lesser General Public
@@ -74,7 +74,7 @@ void csp_sys_set_color(csp_color_t color) {
 		default:
 			color_code = 0; break;
 	}
-	
+
 	switch (color & COLOR_MASK_MODIFIER) {
 		case COLOR_BOLD:
 			modifier_code = 1; break;
