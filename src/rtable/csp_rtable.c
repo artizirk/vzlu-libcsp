@@ -29,6 +29,161 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "../csp_init.h"
 
+#if !CSP_HAVE_SSCANF
+/**
+ * Parse one entry from a routing table string.
+ *
+ * This is a replacement for the original sscanf solution to allow
+ * linking without sscanf.
+ *
+ * @param[in] str - the string to parse
+ * @param[out] address - parsed address stored here
+ * @param[out] netmask - parsed netmask stored here
+ * @param[out] name - name buffer, filled
+ * @param[in] name_len - name max len
+ * @param[out] via - parsed via stored here
+ * @return 1 on success
+ */
+static int parse_rtable_entry(const char *str, unsigned int *address,
+							  unsigned int *netmask,
+							  char *name, unsigned int name_len,
+							  unsigned int *via)
+{
+	 // "%u/%u %14s %u"
+	 // "%u/%u %14s"
+	 // "%u %14s %u"
+	 // "%u %14s"
+
+/* parser states */
+#define ST_BEGIN 0
+#define ST_ADDRESS 1
+#define ST_EXPECT_NETMASK 11
+#define ST_NETMASK 2
+#define ST_SPACE_NAME 3
+#define ST_NAME 4
+#define ST_SPACE_VIA 5
+#define ST_VIA 6
+
+/* parser helpers */
+#define is_digit(c) ((c)>='0'&&(c)<='9')
+#define is_space(c) ((c)==' '||(c)=='\t')
+#define is_eos(c) ((c)==0||(c)==',')
+#define char_to_int(c) ((c) - '0')
+
+	// Set defaults
+	*netmask = CSP_ID_HOST_SIZE;
+	*via = CSP_NO_VIA_ADDRESS;
+
+	char c;
+	int state = ST_BEGIN;
+	unsigned int acu = 0;
+	while(1) {
+		c = *str++;
+		switch (state) {
+			case ST_BEGIN:
+				if (is_space(c)) continue;
+				if (is_digit(c)) {
+					// Start of address
+					acu = char_to_int(c);
+					state = ST_ADDRESS;
+				} else {
+					return -1;
+				}
+				break;
+			case ST_ADDRESS:
+				if (is_digit(c)) {
+					acu = (acu * 10) + char_to_int(c);
+				} else if (c == '/') {
+					// Start of netmask
+					*address = acu;
+					acu = 0;
+					state = ST_EXPECT_NETMASK;
+				} else if (is_space(c)) {
+					// End of address, name follows
+					*address = acu;
+					acu = 0;
+					state = ST_SPACE_NAME;
+				} else if (is_eos(c)) {
+					// Name is required
+					return -1;
+				} else {
+					// Let's go directly to name (no space), this seems wrong mut matches the sscanf logic
+					*address = acu;
+					name[0] = c;
+					acu = 1;
+					state = ST_NAME;
+				}
+				break;
+			case ST_EXPECT_NETMASK:
+				if (is_digit(c)) {
+					acu = char_to_int(c);
+					state = ST_NETMASK;
+				} else {
+					// No netmask after slash
+					return -1;
+				}
+				break;
+			case ST_NETMASK:
+				if (is_digit(c)) {
+					acu = (acu * 10) + char_to_int(c);
+				} else if (is_space(c)) {
+					// End of netmask
+					*netmask = acu;
+					acu = 0;
+					state = ST_SPACE_NAME;
+				} else {
+					// Name is required
+					return -1;
+				}
+				break;
+			case ST_SPACE_NAME:
+				if (is_eos(c)) return -1; // Name is required
+				if (!is_space(c)) {
+					// Start of name
+					state = ST_NAME;
+					name[0] = c;
+					acu = 1;
+				}
+				break;
+			case ST_NAME:
+				if (is_eos(c)) {
+					name[acu] = 0;
+					return 1; // OK, default via
+				} else if (is_space(c)) {
+					// End of name, via may follow
+					name[acu] = 0;
+					state = ST_SPACE_VIA;
+				} else if (acu >= name_len - 1) {
+					return -2; // Name too long
+				} else {
+					name[acu++] = c;
+				}
+				break;
+			case ST_SPACE_VIA:
+				if (is_digit(c)) {
+					acu = char_to_int(c);
+					state = ST_VIA;
+				} else if (!is_space(c)){
+					return 1; // OK, use default via
+				}
+				break;
+			case ST_VIA:
+				if (is_digit(c)) {
+					acu = (acu * 10) + char_to_int(c);
+					state = ST_VIA;
+				} else {
+					*via = acu;
+					return 1; // End of via
+				}
+				break;
+			default:
+				// unreachable
+				return -3;
+		}
+	}
+}
+#endif
+
 static int csp_rtable_parse(const char * rtable, int dry_run) {
 
 	int valid_entries = 0;
@@ -48,9 +203,10 @@ static int csp_rtable_parse(const char * rtable, int dry_run) {
 	char * saveptr;
 	char * str = strtok_r(rtable_copy, ",", &saveptr);
 	while ((str) && (strlen(str) > 1)) {
-		unsigned int address, netmask, via;
+		unsigned int address = 0, netmask = 0, via = 0;
 		char name[15];
-		// TODO replace sscanf to avoid linking the newlib printf machinery
+
+#if CSP_HAVE_SSCANF
 		if (sscanf(str, "%u/%u %14s %u", &address, &netmask, name, &via) == 4) {
 		} else if (sscanf(str, "%u/%u %14s", &address, &netmask, name) == 3) {
 			via = CSP_NO_VIA_ADDRESS;
@@ -60,27 +216,38 @@ static int csp_rtable_parse(const char * rtable, int dry_run) {
 			netmask = CSP_ID_HOST_SIZE;
 			via = CSP_NO_VIA_ADDRESS;
 		} else {
-			// invalid entry
-			name[0] = 0;
+			csp_log_warn("%s: bad syntax in entry [%s]", __FUNCTION__, str);
+			goto next_entry;
 		}
+#else
+		if (1 != parse_rtable_entry(str, &address, &netmask, name, 15, &via)) {
+			csp_log_warn("%s: bad syntax in entry [%s]", __FUNCTION__, str);
+			goto next_entry;
+		}
+#endif
+
 		name[sizeof(name) - 1] = 0;
 
 		csp_iface_t * ifc = csp_iflist_get_by_name(name);
 		if ((address > CSP_ID_HOST_MAX) || (netmask > CSP_ID_HOST_SIZE) || (via > UINT8_MAX) || (ifc == NULL))  {
-			csp_log_error("%s: invalid entry [%s]", __FUNCTION__, str);
-			csp_free(rtable_copy);
-			return CSP_ERR_INVAL;
+			csp_log_warn("%s: invalid entry [%s]", __FUNCTION__, str);
+			goto next_entry;
 		}
 
 		if (dry_run == 0) {
 			int res = csp_rtable_set(address, netmask, ifc, via);
 			if (res != CSP_ERR_NONE) {
-				csp_log_error("%s: failed to add [%s], error: %d", __FUNCTION__, str, res);
-				csp_free(rtable_copy);
-				return res;
+				csp_log_warn("%s: failed to add [%s], error: %d", __FUNCTION__, str, res);
+				if (res != CSP_ERR_INVAL) {
+					// Probably CSP_ERR_NOMEM
+					csp_free(rtable_copy);
+					return res;
+				}
+				goto next_entry;
 			}
 		}
 		valid_entries++;
+	next_entry:
 		str = strtok_r(NULL, ",", &saveptr);
 	}
 
