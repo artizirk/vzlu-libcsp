@@ -93,6 +93,25 @@ int csp_conn_enqueue_packet(csp_conn_t * conn, csp_packet_t * packet) {
 	return CSP_ERR_NONE;
 }
 
+/* srand() and rand() link to malloc. This is a workaround to prevent that. */
+#if !CSP_HAVE_RAND
+static bool s_random_port_seeded = false;
+static uint32_t s_random_port_state = 0;
+/* https://en.wikipedia.org/wiki/Lehmer_random_number_generator */
+static int random_sport() {
+    if (!s_random_port_seeded) {
+        // Seed the first time it's used
+        s_random_port_seeded = true;
+        s_random_port_state = csp_get_ms();
+    }
+    uint64_t product = (uint64_t) s_random_port_state * 48271;
+    uint32_t x = (product & 0x7fffffff) + (product >> 31);
+    x = (x & 0x7fffffff) + (x >> 31);
+    s_random_port_state = x;
+    return (int)x & 0x7FFFFFFF; // This is not strictly needed, just making sure the number is positive
+}
+#endif
+
 int csp_conn_init(void) {
 
 	arr_conn = csp_calloc(csp_conf.conn_max, sizeof(*arr_conn));
@@ -107,8 +126,12 @@ int csp_conn_init(void) {
 	}
 
 	/* Initialize source port */
+#if CSP_HAVE_RAND
 	srand(csp_get_ms());
 	sport = (rand() % (CSP_ID_PORT_MAX - csp_conf.port_max_bind)) + (csp_conf.port_max_bind + 1);
+#else
+    sport = (random_sport() % (CSP_ID_PORT_MAX - csp_conf.port_max_bind)) + (csp_conf.port_max_bind + 1);
+#endif
 
 	if (csp_bin_sem_create(&sport_lock) != CSP_SEMAPHORE_OK) {
 		csp_log_error("csp_bin_sem_create(&sport_lock) failed");
@@ -192,7 +215,7 @@ csp_conn_t * csp_conn_find(uint32_t id, uint32_t mask) {
 			return conn;
 		}
 	}
-	
+
 	return NULL;
 
 }

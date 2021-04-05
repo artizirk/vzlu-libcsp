@@ -23,6 +23,7 @@
 #cmakedefine01 CSP_HAVE_LIBSOCKETCAN
 #cmakedefine01 CSP_I2C_FRAME_PACKED
 #cmakedefine01 CSP_HAVE_SSCANF
+#cmakedefine01 CSP_HAVE_RAND
 
 #cmakedefine01 CSP_LOG_LEVEL_DEBUG
 #cmakedefine01 CSP_LOG_LEVEL_INFO

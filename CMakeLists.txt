@@ -70,6 +70,7 @@ option(CSP_USE_IFC_CAN "Use CAN interface" OFF)
 option(CSP_CAN_SOCKETCAN "Use the built-in socketcan driver" OFF)
 option(CSP_HAVE_LIBSOCKETCAN    "Use socketcan library" OFF)
 option(CSP_HAVE_SSCANF    "Use sscanf for routing table parsing" ON)
+option(CSP_HAVE_RAND     "Use rand(). Disable to use a custom PRNG" ON)
 
 
 # Always included CSP files
