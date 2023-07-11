@@ -196,7 +196,12 @@ configure_file(
         "include/csp/csp_autoconfig.h"
 )
 
-add_library(csp ${CSP_SOURCES})
+option(CSP_SHARED_LIBRARY OFF)
+set(LIB_TYPE STATIC)
+if(CSP_SHARED_LIBRARY)
+    set(LIB_TYPE SHARED)
+endif()
+add_library(csp ${LIB_TYPE} ${CSP_SOURCES})
 
 target_include_directories(csp
         PUBLIC "include" "${CMAKE_CURRENT_BINARY_DIR}/include"  # this is where the generated config header is placed
@@ -207,6 +212,9 @@ if(ESP_PLATFORM)
     target_link_libraries(csp idf::freertos)
 elseif(CSP_POSIX OR CSP_MACOS)
     target_link_libraries(csp pthread)
+    if(CSP_SHARED_LIBRARY)
+        target_link_libraries(csp socketcan)
+    endif()
 elseif(DEFINED NANOMIND_PLATFORM)
     target_link_libraries(csp asf)
 elseif(DEFINED STM32H7_PLATFORM)
