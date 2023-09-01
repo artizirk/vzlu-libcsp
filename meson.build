@@ -95,6 +95,7 @@ elif is_posix
     'src/arch/posix/csp_time.c',
     'src/arch/posix/pthread_queue.c',
   )
+  csp_deps += dependency('threads')
 elif is_windows
   csp_src += files(
     'src/arch/windows/csp_clock.c',
