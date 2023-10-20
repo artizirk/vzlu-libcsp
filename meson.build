@@ -163,6 +163,11 @@ if get_option('csp_use_ifc_kiss')
   endif
 endif
 
+if get_option('core_stm32h7')
+  stm32h7 = dependency('stm32h7-hal-core')
+  csp_deps += stm32h7
+endif
+
 csp_config = configuration_data()
 csp_config.set10('CSP_FREERTOS', is_freertos)
 csp_config.set10('CSP_POSIX', is_posix)
@@ -207,6 +212,7 @@ csp_lib = library(
 
 csp_dep = declare_dependency(
   include_directories : csp_inc,
+  dependencies : csp_deps,
   link_with : csp_lib
 )
 meson.override_dependency('csp', csp_dep)
