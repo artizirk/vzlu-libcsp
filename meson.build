@@ -1,6 +1,6 @@
 project('lib-csp', 'c', version : '0.1')
 
-is_freertos = get_option('csp_platform') == 'freertos'
+is_freertos = (get_option('csp_platform') == 'freertos') or (get_option('csp_platform') == 'stm32h7')
 is_posix = get_option('csp_platform') == 'posix'
 is_windows = get_option('csp_platform') == 'windows'
 is_macosx = get_option('csp_platform') == 'macosx'
@@ -163,7 +163,7 @@ if get_option('csp_use_ifc_kiss')
   endif
 endif
 
-if get_option('core_stm32h7')
+if get_option('csp_platform') == 'stm32h7'
   stm32h7 = dependency('stm32h7-hal-core')
   csp_deps += stm32h7
 endif

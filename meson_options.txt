@@ -1,6 +1,4 @@
-option('core_stm32h7', type : 'boolean', value : false, description : '', yield : true)
-
-option('csp_platform', type : 'combo', value : 'posix', choices : ['freertos', 'posix', 'windows', 'macosx'], description : 'Platform')
+option('csp_platform', type : 'combo', value : 'posix', choices : ['freertos', 'posix', 'windows', 'macosx', 'stm32h7'], description : 'Platform')
 option('csp_i2c_frame_packed', type : 'boolean', value : false, description : 'Make the I2C frame packed')
 option('csp_debug', type : 'boolean', value : true, description : 'Debug logging enabled')
 option('csp_use_external_debug', type : 'boolean', value : false, description : 'Do not use the bundled csp_debug.c')
