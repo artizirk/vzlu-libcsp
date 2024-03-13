@@ -46,7 +46,7 @@ static CSP_DEFINE_TASK(csp_bridge) {
 		}
 
 		csp_packet_t * packet = input.packet;
-
+		csp_log_hexdump("INPUT PACKET DUMP:", packet->data, packet->length);
 		csp_log_packet("Input: Src %u, Dst %u, Dport %u, Sport %u, Pri %u, Flags 0x%02X, Size %"PRIu16,
 				packet->id.src, packet->id.dst, packet->id.dport,
 				packet->id.sport, packet->id.pri, packet->id.flags, packet->length);
