@@ -61,6 +61,7 @@ static void * task_capture(void *ctx) {
         memcpy(satidptr, zmq_msg_data(&msg), datalen);
         packet->length = datalen - sizeof(packet->id) - 1;
 
+        csp_log_hexdump("INPUT PACKET DUMP:", packet->data, packet->length);
         csp_log_packet("Input: Src %u, Dst %u, Dport %u, Sport %u, Pri %u, Flags 0x%02X, Size %"PRIu16,
                        packet->id.src, packet->id.dst, packet->id.dport,
                        packet->id.sport, packet->id.pri, packet->id.flags, packet->length);

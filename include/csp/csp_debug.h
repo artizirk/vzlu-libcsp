@@ -83,6 +83,7 @@ typedef enum {
 	CSP_PACKET	= 4, //!< Packet routing
 	CSP_PROTOCOL	= 5, //!< Protocol, i.e. RDP
 	CSP_LOCK	= 6, //!< Locking, i.e. semaphore
+   CSP_HEXDUMP	= 7, //!< Dump Packet contents
 } csp_debug_level_t;
 
 /**
@@ -207,6 +208,12 @@ extern void __attribute__((weak)) csp_assert_fail_action(const char *assertion, 
  * @param format log message, printf syntax.
  */
 #define csp_log_lock(format, ...)     { if (CSP_LOG_LEVEL_DEBUG) csp_debug(CSP_LOCK, format, ##__VA_ARGS__); }
+
+/**
+ * Dump packet contents
+ * @param format log message, printf syntax.
+ */
+#define csp_log_hexdump(...)     { if (CSP_DEBUG && csp_debug_level_enabled[CSP_HEXDUMP]) csp_hex_dump(__VA_ARGS__); }
 
 /**
  * Do the actual logging (don't use directly).

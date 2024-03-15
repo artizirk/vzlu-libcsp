@@ -46,6 +46,7 @@ bool csp_debug_level_enabled[] = {
 	[CSP_PACKET]	= false,
 	[CSP_PROTOCOL]	= false,
 	[CSP_LOCK]	= false,
+	[CSP_HEXDUMP]	= false,
 };
 
 void csp_debug_hook_set(csp_debug_hook_func_t f) {
