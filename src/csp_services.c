@@ -170,17 +170,21 @@ void csp_ps_with_callback(uint8_t node, uint32_t timeout, csp_ps_callback_t call
     csp_close(conn);
 }
 
+static FILE *callback_file = NULL;
+static void callback(const char *str) {
+		if(!callback_file) {
+			return;
+		}
+		fputs(str, callback_file);
+}
+
 void csp_ps(uint8_t node, uint32_t timeout) {
-    void callback(const char *str) {
-        fputs(str, stdout);
-    }
+    callback_file = stdout;
     csp_ps_with_callback(node, timeout, callback);
 }
 
 void csp_ps_to_file(uint8_t node, uint32_t timeout, FILE *file) {
-    void callback(const char *str) {
-        fputs(str, file);
-    }
+    callback_file = file;
     csp_ps_with_callback(node, timeout, callback);
 }
 
