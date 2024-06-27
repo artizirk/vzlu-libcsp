@@ -22,3 +22,5 @@ option('csp_can_socketcan', type : 'boolean', value : false, description : 'Use 
 option('csp_have_libsocketcan', type : 'boolean', value : false, description : 'Use socketcan library')
 option('csp_have_sscanf', type : 'boolean', value : true, description : 'Use sscanf for routing table parsing')
 option('csp_have_rand', type : 'boolean', value : true, description : 'Use rand(). Disable to use a custom PRNG')
+option('enable_python3_bindings', type: 'boolean', value: false, description: 'Build Python 3 binding')
+

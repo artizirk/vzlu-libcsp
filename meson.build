@@ -223,3 +223,13 @@ pkgconfig.generate(csp_lib)
 install_subdir('include/csp', install_dir : get_option('includedir'), exclude_files : 'meson.build')
 
 subdir('include/csp')
+
+if get_option('enable_python3_bindings')
+	py = import('python').find_installation('python3')
+	# py.dependency() doesn't work with version constraint. Use plain
+	# dependency() instead
+	pydep = dependency('python3', version : '>=3.10', required : true)
+	py.extension_module('libcsp_py3', 'src/bindings/python/pycsp.c',
+                    	dependencies : [csp_dep, pydep],
+                    	install : true)
+endif
