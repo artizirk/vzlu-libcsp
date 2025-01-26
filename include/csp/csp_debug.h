@@ -84,6 +84,7 @@ typedef enum {
 	CSP_PROTOCOL	= 5, //!< Protocol, i.e. RDP
 	CSP_LOCK	= 6, //!< Locking, i.e. semaphore
    CSP_HEXDUMP	= 7, //!< Dump Packet contents
+   CSP_DEBUG_LEVEL_LAST = 8, //!< Not actual debug level, just a terminator
 } csp_debug_level_t;
 
 /**

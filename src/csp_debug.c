@@ -60,7 +60,7 @@ void do_csp_debug(csp_debug_level_t level, const char *format, ...) {
 	va_list args;
 
 	/* Don't print anything if log level is disabled */
-	if (level > CSP_LOCK || !csp_debug_level_enabled[level])
+	if (level >= CSP_DEBUG_LEVEL_LAST || !csp_debug_level_enabled[level])
 		return;
 
 	switch(level) {
@@ -84,6 +84,9 @@ void do_csp_debug(csp_debug_level_t level, const char *format, ...) {
 		break;
 	case CSP_LOCK:
 		color = COLOR_CYAN;
+		break;
+	case CSP_HEXDUMP:
+		color = COLOR_RESET;
 		break;
 	default:
 		return;
@@ -116,14 +119,14 @@ void do_csp_debug(csp_debug_level_t level, const char *format, ...) {
 
 void csp_debug_set_level(csp_debug_level_t level, bool value) {
 
-	if (level <= CSP_LOCK) {
+	if (level < CSP_DEBUG_LEVEL_LAST) {
 		csp_debug_level_enabled[level] = value;
 	}
 }
 
 int csp_debug_get_level(csp_debug_level_t level) {
 
-	if (level <= CSP_LOCK) {
+	if (level < CSP_DEBUG_LEVEL_LAST) {
 		return csp_debug_level_enabled[level];
 	}
 	return 0;
@@ -131,7 +134,7 @@ int csp_debug_get_level(csp_debug_level_t level) {
 
 void csp_debug_toggle_level(csp_debug_level_t level) {
 
-	if (level <= CSP_LOCK) {
+	if (level < CSP_DEBUG_LEVEL_LAST) {
 		csp_debug_level_enabled[level] = (csp_debug_level_enabled[level]) ? false : true;
 	}
 }
