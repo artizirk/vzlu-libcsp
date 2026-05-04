@@ -22,6 +22,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 #include <Python.h>
 #include <csp/csp.h>
 #include <csp/csp_cmp.h>
+#include <csp/arch/csp_malloc.h>
 #include <csp/crypto/csp_xtea.h>
 #include <csp/interfaces/csp_if_zmqhub.h>
 #include <csp/interfaces/csp_if_kiss.h>
@@ -249,6 +250,68 @@ static PyObject* pycsp_send(PyObject *self, PyObject *args) {
     PyCapsule_SetPointer(packet_capsule, &CSP_POINTER_HAS_BEEN_FREED);
 
     Py_RETURN_NONE;
+}
+
+static PyObject* pycsp_sfp_send(PyObject *self, PyObject *args) {
+    PyObject* conn_capsule;
+    Py_buffer data;
+    unsigned int mtu;
+    uint32_t timeout = 1000;
+    if (!PyArg_ParseTuple(args, "Ow*II|I", &conn_capsule, &data, &mtu, &timeout)) {
+        return NULL;
+    }
+
+    csp_conn_t* conn = get_obj_as_conn(conn_capsule, false);
+    if (conn == NULL) {
+        return NULL;
+    }
+
+    int res;
+    Py_BEGIN_ALLOW_THREADS;
+    res = csp_sfp_send(conn, data.buf, data.len, mtu, timeout);
+    Py_END_ALLOW_THREADS;
+    if (res != CSP_ERR_NONE) {
+        return PyErr_Error("sfp_send()", res);
+    }
+
+    return Py_BuildValue("i", res);
+}
+
+static PyObject* pycsp_sfp_recv(PyObject *self, PyObject *args) {
+    PyObject* conn_capsule;
+    uint32_t timeout = 500;
+    if (!PyArg_ParseTuple(args, "O|I", &conn_capsule, &timeout)) {
+        return NULL; // TypeError is thrown
+    }
+    csp_conn_t* conn = get_obj_as_conn(conn_capsule, false);
+    if (conn == NULL) {
+        return NULL;
+    }
+    void* data = NULL;
+    int return_datasize = 0;
+    int res;
+    Py_BEGIN_ALLOW_THREADS;
+    res = csp_sfp_recv(conn, (void **) &data, &return_datasize, timeout);
+    Py_END_ALLOW_THREADS;
+
+    if (data == NULL) {
+        Py_RETURN_NONE;
+    }
+
+    if (res != CSP_ERR_NONE) {
+        return PyErr_Error("sfp_recv()", res);
+    }
+
+    /* Copy payload into Python bytes */
+    PyObject *result = PyBytes_FromStringAndSize(
+        (const char *) data,
+        return_datasize
+    );
+
+    /* Free CSP packet immediately */
+    csp_free(data);
+
+    return result;
 }
 
 static PyObject* pycsp_transaction(PyObject *self, PyObject *args) {
@@ -911,6 +974,8 @@ static PyMethodDef methods[] = {
     {"accept",              pycsp_accept,              METH_VARARGS, ""},
     {"read",                pycsp_read,                METH_VARARGS, ""},
     {"send",                pycsp_send,                METH_VARARGS, ""},
+    {"sfp_send",            pycsp_sfp_send,            METH_VARARGS, ""},
+    {"sfp_recv",            pycsp_sfp_recv,            METH_VARARGS, ""},
     {"transaction",         pycsp_transaction,         METH_VARARGS, ""},
     {"sendto_reply",        pycsp_sendto_reply,        METH_VARARGS, ""},
     {"sendto",              pycsp_sendto,              METH_VARARGS, ""},
