@@ -233,3 +233,28 @@ if get_option('enable_python3_bindings')
                     	dependencies : [csp_dep, pydep],
                     	install : true)
 endif
+
+if get_option('enable_examples')
+  executable('csp_arch',
+    'examples/csp_arch.c',
+    dependencies : csp_dep,
+    install : false
+  )
+
+  if get_option('csp_use_ifc_kiss')
+    executable('csp_server_client',
+      'examples/csp_server_client.c',
+      dependencies : csp_dep,
+      install : false
+    )
+  endif
+
+  zmq_dep = dependency('libzmq', required : false)
+  if zmq_dep.found()
+    executable('zmqproxy',
+      'examples/zmqproxy.c',
+      dependencies : [csp_dep, zmq_dep],
+      install : false
+    )
+  endif
+endif
