@@ -10,3 +10,39 @@ config LIBCSPV1
 	  This option enables the legacy (v1) Cubesat Space Protocol library.
 	  The protocol on the wire is NOT compatible with the v2 libcsp, and
 	  this option is mutually exclusive with the v2 libcsp (CONFIG_LIBCSP).
+
+if LIBCSPV1
+
+menu "CANbus"
+
+if CAN
+
+config CSPV1_CAN_RX_MSGQ_DEPTH
+	int "Depth of the message queue in the CSP CAN Driver."
+	default 64
+	help
+	  Depth of the message queue in the CSP CAN Driver.
+
+config CSPV1_CAN_RX_THREAD_PRIORITY
+	int "RX Thread priority in the CSP CAN Driver"
+	default -1
+	help
+	  CSP RX Thread priority in the CSP CAN Driver
+
+config CSPV1_CAN_RX_THREAD_STACK_SIZE
+	int "RX Thread stack size in the CSP CAN Driver"
+	default 512
+	help
+	  RX Thread stack size in the CSP CAN Driver
+
+config CSPV1_CAN_RX_THREAD_NUM
+	int "Number of thread stacks for CSP RX"
+	default 1
+	help
+	  Number of thread stacks for CSP RX
+
+endif # CAN
+
+endmenu
+
+endif # LIBCSPV1

@@ -5,7 +5,7 @@ if(CONFIG_LIBCSPV1)
   set(CSP_WINDOWS OFF CACHE BOOL "" FORCE)
   set(CSP_MACOSX OFF CACHE BOOL "" FORCE)
 
-  set(CSP_USE_IFC_CAN OFF CACHE BOOL "" FORCE)
+  set(CSP_USE_IFC_CAN ON CACHE BOOL "" FORCE)
 
   add_subdirectory(../.. build)
 

@@ -164,6 +164,10 @@ if(CSP_USE_IFC_CAN)
         endif()
         list(APPEND CSP_SOURCES "src/drivers/can/can_socketcan.c")
     endif()
+
+    if(CSP_ZEPHYR)
+        list(APPEND CSP_SOURCES "src/drivers/can/can_zephyr.c")
+    endif()
 endif()
 
 # I2C driver
