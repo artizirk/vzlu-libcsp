@@ -63,14 +63,27 @@ extern "C" {
 		#define CSP_ENTER_CRITICAL(lock) do { portENTER_CRITICAL(&lock); } while (0)
 		#define CSP_EXIT_CRITICAL(lock) do { portEXIT_CRITICAL(&lock); } while (0)	
 	#else
-		#define CSP_DEFINE_CRITICAL(lock)
-		#define CSP_INIT_CRITICAL(lock) ({CSP_ERR_NONE;})
-		#define CSP_ENTER_CRITICAL(lock) do { portENTER_CRITICAL(); } while (0)
-		#define CSP_EXIT_CRITICAL(lock) do { portEXIT_CRITICAL(); } while (0)
+	#define CSP_DEFINE_CRITICAL(lock)
+	#define CSP_INIT_CRITICAL(lock) ({CSP_ERR_NONE;})
+	#define CSP_ENTER_CRITICAL(lock) do { portENTER_CRITICAL(); } while (0)
+	#define CSP_EXIT_CRITICAL(lock) do { portEXIT_CRITICAL(); } while (0)
 	#endif
 
+#elif CSP_ZEPHYR
+
+	#define CSP_BASE_TYPE int
+	#define CSP_MAX_TIMEOUT (UINT32_MAX)
+	/** Declare critical lock. */
+	#define CSP_DEFINE_CRITICAL(lock) static csp_bin_sem_handle_t lock
+	/** Initialize critical lock. */
+	#define CSP_INIT_CRITICAL(lock) (csp_bin_sem_create(&lock) == CSP_SEMAPHORE_OK ? CSP_ERR_NONE : CSP_ERR_NOMEM)
+	/** Enter/take critical lock. */
+	#define CSP_ENTER_CRITICAL(lock) do { csp_bin_sem_wait(&lock, CSP_MAX_TIMEOUT); } while(0)
+	/** Exit/release critical lock. */
+	#define CSP_EXIT_CRITICAL(lock) do { csp_bin_sem_post(&lock); } while(0)
+
 #else
-	#error "OS must be either CSP_POSIX, CSP_MACOSX, CSP_FREERTOS or CSP_WINDOWS"
+	#error "OS must be either CSP_POSIX, CSP_MACOSX, CSP_FREERTOS, CSP_WINDOWS or CSP_ZEPHYR"
 #endif
 
 /** Legacy definition for #CSP_MAX_TIMEOUT. */

@@ -113,6 +113,19 @@ typedef SemaphoreHandle_t csp_mutex_t;
 
 #endif // CSP_FREERTOS
 
+/* Zephyr interface */
+#if (CSP_ZEPHYR)
+
+#include <zephyr/kernel.h>
+
+#define CSP_SEMAPHORE_OK 	1
+#define CSP_SEMAPHORE_ERROR 2
+
+typedef struct k_sem csp_bin_sem_handle_t;
+typedef struct k_mutex csp_mutex_t;
+
+#endif // CSP_ZEPHYR
+
 /**
    Mutex call OK.
 

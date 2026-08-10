@@ -107,6 +107,22 @@ typedef csp_thread_return_t (* csp_thread_func_t)(void *);
 
 #endif // CSP_FREERTOS
 
+/*
+  Zephyr interface
+*/
+#if (CSP_ZEPHYR)
+
+#include <zephyr/kernel.h>
+
+typedef struct k_thread * csp_thread_handle_t;
+typedef void * csp_thread_return_t;
+typedef csp_thread_return_t (* csp_thread_func_t)(void *);
+
+#define CSP_DEFINE_TASK(task_name) csp_thread_return_t task_name(void * param)
+#define CSP_TASK_RETURN NULL
+
+#endif // CSP_ZEPHYR
+
 /**
    Create thread (task).
 

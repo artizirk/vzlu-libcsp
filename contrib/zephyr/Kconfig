@@ -1,0 +1,12 @@
+# libcsp v1 Cubesat Space Protocol (legacy API)
+
+# SPDX-License-Identifier: Apache-2.0
+
+config LIBCSPV1
+	bool "Enable Cubesat Space Protocol (v1) support"
+	select POSIX_TIMERS
+	select POSIX_MONOTONIC_CLOCK
+	help
+	  This option enables the legacy (v1) Cubesat Space Protocol library.
+	  The protocol on the wire is NOT compatible with the v2 libcsp, and
+	  this option is mutually exclusive with the v2 libcsp (CONFIG_LIBCSP).

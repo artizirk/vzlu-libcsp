@@ -2,14 +2,15 @@ cmake_minimum_required(VERSION 3.13)
 
 project(lib-csp)
 
-# freertos,posix,windows,macos
+# freertos,posix,windows,macos,zephyr
 option(CSP_FREERTOS "Platform is FreeRTOS" OFF)
 option(CSP_POSIX    "Platform is POSIX" OFF)
 option(CSP_WINDOWS  "Platform is Windows" OFF)
 option(CSP_MACOSX   "Platform is MacOS" OFF)
+option(CSP_ZEPHYR   "Platform is Zephyr" OFF)
 
 # Translate architecture to individual flags
-if(NOT (CSP_FREERTOS OR CSP_POSIX OR CSP_WINDOWS OR CSP_MACOSX))
+if(NOT (CSP_FREERTOS OR CSP_POSIX OR CSP_WINDOWS OR CSP_MACOSX OR CSP_ZEPHYR))
     message(FATAL_ERROR "Bad CSP_ARCH value!")
 endif()
 
@@ -146,6 +147,9 @@ elseif(CSP_WINDOWS)
     list(APPEND CSP_SOURCES ${GLOB_RESULT})
 elseif(CSP_MACOSX)
     file(GLOB GLOB_RESULT "src/arch/macosx/*.c")
+    list(APPEND CSP_SOURCES ${GLOB_RESULT})
+elseif(CSP_ZEPHYR)
+    file(GLOB GLOB_RESULT "src/arch/zephyr/*.c")
     list(APPEND CSP_SOURCES ${GLOB_RESULT})
 endif()
 
